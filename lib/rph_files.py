@@ -40,24 +40,3 @@ def iterate_m3u_files(filename, file_cb):
             if not cleaned_line or cleaned_line.startswith("#"):
                 continue
             file_cb(line.rstrip())
-
-
-def get_filename_and_args(filename, args):
-    if filename is None:
-        # try to steal the last floating argument
-        if len(args) < 1:
-            raise RuntimeError("Error: no filename and no args to steal from")
-        return (args[-1], args[:-1])
-    return (filename, args)
-
-
-def get_ra_config_path(args):
-    config_idx = args.index("--config")
-    # if this is out of range, we've got a weird command line; okay to crash, just check the logs
-    return args[config_idx + 1]
-
-
-def get_ra_system_from_path(file_path):
-    # this assumes config/roms live in folders with default names
-    p = pathlib.Path(file_path)
-    return p.parent.name

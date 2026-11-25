@@ -8,8 +8,6 @@ import subprocess
 import rph_cli
 import rph_files
 
-_DEFAULT_MOUNT_POINT = "/dev/shm"
-
 
 def _mount(game_file, mount_dir):
     subprocess.run(
@@ -77,23 +75,13 @@ def _main():
         prog="setup-ps3-disc",
         description="Determine the proper path to a PS3 game, mounting a disc if necessary",
     )
-    parser.add_argument("-w", "--work-dir", help="Directory to use for temporary files")
-    parser.add_argument(
-        "-r",
-        "--rom",
-        help="rom to run/mount",
-    )
-    parser.add_argument(
-        "args",
-        nargs="*",
-    )
+    rph_cli.add_rom_argument(parser)
+    rph_cli.add_workdir_argument(parser)
+    rph_cli.add_trailing_arguments(parser)
 
     args = parser.parse_args()
-    if args.work_dir is None:
-        args.work_dir = _DEFAULT_MOUNT_POINT
     args.work_dir = os.path.join(args.work_dir, str(os.getpid()))
 
-    args.rom, args.args = rph_files.get_filename_and_args(args.rom, args.args)
     run_fn = _setup_game(args.rom, args.work_dir)
     if args.args:
         execute_fn = _make_execute_fn(args.args, args.rom)
