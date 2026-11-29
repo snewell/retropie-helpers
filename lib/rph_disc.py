@@ -45,6 +45,6 @@ def execute(game_file, work_dir, exec_fn):
             # Reconstruct the true absolute destination relative to the link's home folder
             target = os.path.normpath(os.path.join(os.path.dirname(target), target))
 
-        return execute(os.readlink(target), work_dir, exec_fn)
+        return execute(target, work_dir, exec_fn)
 
     raise RuntimeError("Unexpected type of file")
