@@ -2,9 +2,6 @@
 retropie-helpers
 ================
 
-.. image:: https://shields.io
-   :target: https://github.com
-
 A collection of lightweight, zero-dependency process wrappers designed to
 transform a standard retropie_ emulation setup into a clean, automated, and
 thread-safe pipeline.
