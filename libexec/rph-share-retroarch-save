@@ -8,6 +8,7 @@ import subprocess
 
 import rph.cli
 import rph.files
+import rph.retroarch
 
 
 def _main():
@@ -59,7 +60,7 @@ def _main():
         config_path = os.path.join(config_dir, "shared-save.cfg")
         with open(config_path, "w", encoding="utf-8") as out:
             out.write(f'savefile_directory = "{ra_save_dir}"\n')
-        args.args.extend(["--appendconfig", config_path])
+        args.args = rph.retroarch.append_config(args.args, config_path)
         subprocess.run(args.args, check=True)
 
     os.makedirs(ra_save_dir, exist_ok=True)
