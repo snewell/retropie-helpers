@@ -1,6 +1,10 @@
+from dataclasses import dataclass
+
+import os.path
 import pathlib
 import re
 import shlex
+import shutil
 
 
 def _iterate_tracklist_file(filename, pattern, track_cb):
@@ -40,3 +44,34 @@ def iterate_m3u_files(filename, file_cb):
             if not cleaned_line or cleaned_line.startswith("#"):
                 continue
             file_cb(line.rstrip())
+
+
+@dataclass
+class ImitateData:
+    original: str
+    target: str
+
+    def __init__(self, original, target):
+        self.original = original
+        self.target = target
+
+
+def imitate_files(data, work_fn):
+    last_index = 0
+    try:
+        for i, d in enumerate(data):
+            if os.path.isfile(d.original):
+                shutil.copy2(d.original, d.target)
+            last_index = i
+
+        work_fn()
+    finally:
+        for d in data[:last_index]:
+            if os.path.isfile(d.target):
+                if os.path.isfile(d.original):
+                    # only copy if the new file is newer
+                    if os.path.getmtime(d.original) < os.path.getmtime(d.target):
+                        shutil.copy2(d.target, d.original)
+                else:
+                    # old file doesn't exist, so copy the new one back unconditioally
+                    shutil.copy2(d.target, d.original)
