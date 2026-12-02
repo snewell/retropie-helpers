@@ -7,8 +7,8 @@ import pathlib
 import re
 import subprocess
 
-import rph_cli
-import rph_retroarch
+import rph.cli
+import rph.retroarch
 
 
 def _get_ra_config_path(args):
@@ -49,8 +49,8 @@ def _main():
         help="Root directory for save files (per-system save data will be under this)",
         default="/home/pi/saves",
     )
-    rph_cli.add_workdir_argument(parser)
-    rph_cli.add_trailing_arguments(parser)
+    rph.cli.add_workdir_argument(parser)
+    rph.cli.add_trailing_arguments(parser)
     args = parser.parse_args()
     config_path = _get_ra_config_path(args.args)
     must_clean = False
@@ -63,7 +63,7 @@ def _main():
         # make sure the directory exists
         os.makedirs(save_dir, exist_ok=True)
         _write_config(config_file, save_dir)
-        args.args = rph_retroarch.append_config(args.args, config_file)
+        args.args = rph.retroarch.append_config(args.args, config_file)
         must_clean = True
 
     try:

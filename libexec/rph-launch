@@ -8,14 +8,32 @@ rph_load_metadata() {
 
     [ ! -f "${md_file}" ] && return 0
 
-    local key value
-    while IFS='=' read -r key value || [[ -n "${key}" ]]; do
-        key=$(echo "${key}" | sed 's/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//')
-        value=$(echo "${value}" | sed 's/#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//')
+    shopt -s extglob
+    local line key value
+    while IFS= read -r line || [[ -n "${line}" ]]; do
+        # strip comments from the line
+        line="${line%%#}"
 
+        # skip anything that doesn't look like key=value
+        [[ "${line}" != *=* ]] && continue
+
+        # split the line into key/value
+        key="${line%%=*}"
+        value="${line#*=}"
+
+        # trim leading/trailing whitespace
+        key="${key##+([[:space:]])}"
+        key="${key%%+([[:space:]])}"
+        value="${value##+([[:space:]])}"
+        value="${value%%+([[:space:]])}"
+
+        # if there's no key, skip the line
         [[ -z "${key}" ]] && continue
+
+        # add key to the dictionary
         dest_dict["${key}"]="${value}"
     done < "${md_file}"
+    shopt -u extglob
 }
 
 INFO_FILE=/dev/shm/runcommand.info
@@ -37,9 +55,11 @@ fi
 
 # 1. Gather telemetry data at the absolute front gate
 if [ -e "${INFO_FILE}" ]; then
-    SYSTEM=$(sed '1q;d' "${INFO_FILE}")
-    EMULATOR_ID=$(sed '2q;d' "${INFO_FILE}")
-    ROM=$(sed '3q;d' "${INFO_FILE}")
+    mapfile -t -n 3 info_lines < "${INFO_FILE}"
+    # TODO: verify these are legitiamte; for SYSTEM and ROM there's no safe fallback
+    SYSTEM="${info_lines[0]}"
+    EMULATOR_ID="${info_lines[1]}"
+    ROM="${info_lines[2]}"
 else
     echo "Failed to gather information about running rom" >&2
     # TODO: try to figure it out via CLI

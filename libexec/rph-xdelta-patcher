@@ -6,8 +6,8 @@ import os.path
 import shutil
 import subprocess
 
-import rph_cli
-import rph_patch
+import rph.cli
+import rph.patch
 
 
 def _make_xdelta_patcher(work_dir):
@@ -37,21 +37,21 @@ def _main():
         prog="xdelta-patcher",
         description="Apply available xdelta patches before launching emulator",
     )
-    rph_cli.add_rom_argument(parser)
-    rph_cli.add_workdir_argument(parser)
-    rph_cli.add_trailing_arguments(parser)
+    rph.cli.add_rom_argument(parser)
+    rph.cli.add_workdir_argument(parser)
+    rph.cli.add_trailing_arguments(parser)
 
     args = parser.parse_args()
     args.work_dir = os.path.join(args.work_dir, str(os.getpid()))
-    pi = rph_patch.build_patch_info(args.rom, "xdelta")
+    pi = rph.patch.build_patch_info(args.rom, "xdelta")
     try:
         if pi.files_to_patch:
             os.makedirs(args.work_dir, exist_ok=True)
-            rph_patch.do_patch_work(
+            rph.patch.do_patch_work(
                 pi, args.work_dir, _make_xdelta_patcher(args.work_dir)
             )
             target = os.path.join(args.work_dir, os.path.basename(args.rom))
-            rph_cli.replace_or_append_arg(args.args, args.rom, target)
+            rph.cli.replace_or_append_arg(args.args, args.rom, target)
 
         # everything is patched, execute
         subprocess.run(args.args, check=True)

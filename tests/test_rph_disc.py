@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import mock_open, patch
 
-import rph_disc
+import rph.disc
 
 
 class TestRphDisc(unittest.TestCase):
@@ -26,7 +26,7 @@ class TestRphDisc(unittest.TestCase):
         with patch("os.path.isfile", return_value=True), patch(
             "subprocess.run", side_effect=_run_mount
         ):
-            rph_disc.execute("game.iso", "/tmp", _execute_game)
+            rph.disc.execute("game.iso", "/tmp", _execute_game)
 
         self.assertEqual(mount_call, 1)
         self.assertEqual(umount_call, 1)
@@ -44,7 +44,7 @@ class TestRphDisc(unittest.TestCase):
         with patch("os.path.isfile", return_value=False), patch(
             "os.path.isdir", return_value=True
         ), patch("subprocess.run", side_effect=RuntimeError("shouldn't try to mount")):
-            rph_disc.execute(game_file, "/tmp", _execute_game)
+            rph.disc.execute(game_file, "/tmp", _execute_game)
 
         self.assertTrue(executed)
 
@@ -65,7 +65,7 @@ class TestRphDisc(unittest.TestCase):
         ), patch(
             "subprocess.run", side_effect=RuntimeError("shouldn't try to mount")
         ):
-            rph_disc.execute(game_file, "/tmp", _execute_game)
+            rph.disc.execute(game_file, "/tmp", _execute_game)
 
         self.assertTrue(executed)
 

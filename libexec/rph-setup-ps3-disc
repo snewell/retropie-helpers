@@ -5,9 +5,9 @@ import os
 import os.path
 import subprocess
 
-import rph_cli
-import rph_disc
-import rph_files
+import rph.cli
+import rph.disc
+import rph.files
 
 
 def _make_game_path(base_dir):
@@ -22,7 +22,7 @@ def _make_game_path(base_dir):
 
 def _make_execute_fn(args, original_path):
     def _run_fn(run_path):
-        rph_cli.replace_or_append_arg(args, original_path, run_path)
+        rph.cli.replace_or_append_arg(args, original_path, run_path)
         subprocess.run(args, check=True)
 
     return _run_fn
@@ -33,18 +33,18 @@ def _main():
         prog="setup-ps3-disc",
         description="Determine the proper path to a PS3 game, mounting a disc if necessary",
     )
-    rph_cli.add_rom_argument(parser)
-    rph_cli.add_workdir_argument(parser)
-    rph_cli.add_trailing_arguments(parser)
+    rph.cli.add_rom_argument(parser)
+    rph.cli.add_workdir_argument(parser)
+    rph.cli.add_trailing_arguments(parser)
 
     args = parser.parse_args()
 
     def _execute(game_dir):
         run_path = _make_game_path(game_dir)
-        rph_cli.replace_or_append_arg(args.args, args.rom, run_path)
+        rph.cli.replace_or_append_arg(args.args, args.rom, run_path)
         subprocess.run(args.args, check=True)
 
-    rph_disc.execute(args.rom, args.work_dir, _execute)
+    rph.disc.execute(args.rom, args.work_dir, _execute)
 
 
 if __name__ == "__main__":

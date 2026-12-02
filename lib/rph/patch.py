@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 import os.path
 
-import rph_files
+import rph.files
 
 
 @dataclass
@@ -71,7 +71,7 @@ def _build_m3u_info(filename, patch_extension):
         ret.files_to_modify.extend(part_pi.files_to_modify)
         ret.files_to_link.extend(part_pi.files_to_link)
 
-    rph_files.iterate_m3u_files(filename, _cb)
+    rph.files.iterate_m3u_files(filename, _cb)
     if must_modify:
         ret.files_to_modify.append(filename)
     else:
@@ -80,8 +80,8 @@ def _build_m3u_info(filename, patch_extension):
 
 
 _SPECIAL_EXTENSIONS = {
-    ".cue": _build_trackfile_fn(rph_files.iterate_cue_tracks),
-    ".gdi": _build_trackfile_fn(rph_files.iterate_gdi_tracks),
+    ".cue": _build_trackfile_fn(rph.files.iterate_cue_tracks),
+    ".gdi": _build_trackfile_fn(rph.files.iterate_gdi_tracks),
     ".m3u": _build_m3u_info,
 }
 
@@ -103,7 +103,7 @@ def _rewrite_m3u(original, target):
         def _write_entry(entry):
             new_m3u.write(f"{entry}\n")
 
-        rph_files.iterate_m3u_files(original, _write_entry)
+        rph.files.iterate_m3u_files(original, _write_entry)
 
 
 _MODIFIER_FNS = {

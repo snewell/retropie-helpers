@@ -3,7 +3,7 @@ import os.path
 import unittest
 from unittest.mock import mock_open, patch
 
-import rph_patch
+import rph.patch
 
 
 def _prepend_cwd(args):
@@ -18,7 +18,7 @@ class TestRphPatch(unittest.TestCase):
         pi = None
         filename = "Game.iso"
         with patch("os.path.exists", return_value=False):
-            pi = rph_patch.build_patch_info(filename, "xdelta")
+            pi = rph.patch.build_patch_info(filename, "xdelta")
 
         self.assertEqual(pi.files_to_patch, [])
         self.assertEqual(pi.files_to_modify, [])
@@ -28,7 +28,7 @@ class TestRphPatch(unittest.TestCase):
         pi = None
         filename = "Game.iso"
         with patch("os.path.exists", return_value=True):
-            pi = rph_patch.build_patch_info(filename, "xdelta")
+            pi = rph.patch.build_patch_info(filename, "xdelta")
 
         self.assertEqual(pi.files_to_patch, [filename])
         self.assertEqual(pi.files_to_modify, [])
@@ -42,7 +42,7 @@ class TestRphPatch(unittest.TestCase):
         with patch("os.path.exists", return_value=False), patch(
             "builtins.open", mock_open(read_data=cue_data)
         ):
-            pi = rph_patch.build_patch_info(filename, "xdelta")
+            pi = rph.patch.build_patch_info(filename, "xdelta")
 
         self.assertEqual(pi.files_to_patch, [])
         self.assertEqual(pi.files_to_modify, [])
@@ -57,7 +57,7 @@ class TestRphPatch(unittest.TestCase):
         with patch("os.path.exists", return_value=False), patch(
             "builtins.open", mock_open(read_data=gdi_data)
         ):
-            pi = rph_patch.build_patch_info(filename, "xdelta")
+            pi = rph.patch.build_patch_info(filename, "xdelta")
 
         self.assertEqual(pi.files_to_patch, [])
         self.assertEqual(pi.files_to_modify, [])
@@ -73,7 +73,7 @@ class TestRphPatch(unittest.TestCase):
         with patch("os.path.exists", return_value=False), patch(
             "builtins.open", mock_open(read_data=m3u_data)
         ):
-            pi = rph_patch.build_patch_info(filename, "xdelta")
+            pi = rph.patch.build_patch_info(filename, "xdelta")
 
         self.assertEqual(pi.files_to_patch, [])
         self.assertEqual(pi.files_to_modify, [])
@@ -89,7 +89,7 @@ class TestRphPatch(unittest.TestCase):
         with patch("os.path.exists", return_value=False), patch(
             "builtins.open", mock_open(read_data=m3u_data)
         ):
-            pi = rph_patch.build_patch_info(filename, "xdelta")
+            pi = rph.patch.build_patch_info(filename, "xdelta")
 
         self.assertEqual(pi.files_to_patch, [])
         self.assertEqual(pi.files_to_modify, [filename])
@@ -105,7 +105,7 @@ class TestRphPatch(unittest.TestCase):
         with patch("os.path.exists", return_value=True), patch(
             "builtins.open", mock_open(read_data=m3u_data)
         ):
-            pi = rph_patch.build_patch_info(filename, "xdelta")
+            pi = rph.patch.build_patch_info(filename, "xdelta")
 
         self.assertEqual(pi.files_to_patch, _prepend_cwd([disc1, disc2]))
         self.assertEqual(pi.files_to_modify, [])
@@ -125,7 +125,7 @@ class TestRphPatch(unittest.TestCase):
         with patch("os.path.exists", side_effect=_exists_mock), patch(
             "builtins.open", mock_open(read_data=m3u_data)
         ):
-            pi = rph_patch.build_patch_info(filename, "xdelta")
+            pi = rph.patch.build_patch_info(filename, "xdelta")
 
         self.assertEqual(pi.files_to_patch, _prepend_cwd([disc1]))
         self.assertEqual(pi.files_to_modify, [])
