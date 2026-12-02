@@ -1,6 +1,10 @@
+from dataclasses import dataclass
+
+import os.path
 import pathlib
 import re
 import shlex
+import shutil
 
 
 def _iterate_tracklist_file(filename, pattern, track_cb):
@@ -42,34 +46,32 @@ def iterate_m3u_files(filename, file_cb):
             file_cb(line.rstrip())
 
 
-def get_filename_and_args(filename, args):
-    if filename is None:
-        # try to steal the last floating argument
-        if len(args) < 1:
-            raise RuntimeError("Error: no filename and no args to steal from")
-        return (args[-1], args[:-1])
-    return (filename, args)
+@dataclass
+class ImitateData:
+    original: str
+    target: str
+
+    def __init__(self, original, target):
+        self.original = original
+        self.target = target
 
 
-def replace_args(args, target, replacement):
-    # everything is patched, execute
-    replaced = False
-    for i in range(len(args)):
-        if args[i] == target:
-            args[i] = replacement
-            replaced = True
-    if not replaced:
-        args.append(replacement)
-    return args
+def imitate_files(data, work_fn):
+    last_index = 0
+    try:
+        for i, d in enumerate(data):
+            if os.path.isfile(d.original):
+                shutil.copy2(d.original, d.target)
+            last_index = i
 
-
-def get_ra_config_path(args):
-    config_idx = args.index("--config")
-    # if this is out of range, we've got a weird command line; okay to crash, just check the logs
-    return args[config_idx + 1]
-
-
-def get_ra_system_from_path(file_path):
-    # this assumes config/roms live in folders with default names
-    p = pathlib.Path(file_path)
-    return p.parent.name
+        work_fn()
+    finally:
+        for d in data[:last_index]:
+            if os.path.isfile(d.target):
+                if os.path.isfile(d.original):
+                    # only copy if the new file is newer
+                    if os.path.getmtime(d.original) < os.path.getmtime(d.target):
+                        shutil.copy2(d.target, d.original)
+                else:
+                    # old file doesn't exist, so copy the new one back unconditioally
+                    shutil.copy2(d.target, d.original)

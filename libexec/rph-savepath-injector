@@ -3,10 +3,24 @@
 import argparse
 import os
 import os.path
+import pathlib
 import re
 import subprocess
 
-import rph_files
+import rph.cli
+import rph.retroarch
+
+
+def _get_ra_config_path(args):
+    config_idx = args.index("--config")
+    # if this is out of range, we've got a weird command line; okay to crash, just check the logs
+    return args[config_idx + 1]
+
+
+def _get_ra_system_from_path(file_path):
+    # this assumes config/roms live in folders with default names
+    p = pathlib.Path(file_path)
+    return p.parent.name
 
 
 def _needs_save_injector(config_path):
@@ -30,25 +44,18 @@ def _main():
         description="Temporarily override the savefile directory in retroarch",
     )
     parser.add_argument(
-        "--work-dir",
-        help="Directory to write temporary file (not used if --config-file is passwed)",
-        default="/dev/shm/",
-    )
-    parser.add_argument(
         "--root-save-dir",
         "-s",
         help="Root directory for save files (per-system save data will be under this)",
         default="/home/pi/saves",
     )
-    parser.add_argument(
-        "args",
-        nargs="*",
-    )
+    rph.cli.add_workdir_argument(parser)
+    rph.cli.add_trailing_arguments(parser)
     args = parser.parse_args()
-    config_path = rph_files.get_ra_config_path(args.args)
+    config_path = _get_ra_config_path(args.args)
     must_clean = False
     if _needs_save_injector(config_path):
-        system = rph_files.get_ra_system_from_path(config_path)
+        system = _get_ra_system_from_path(config_path)
         config_file = os.path.join(
             args.work_dir, f"ra_save_override_{system}_{os.getpid()}.cfg"
         )
@@ -56,7 +63,7 @@ def _main():
         # make sure the directory exists
         os.makedirs(save_dir, exist_ok=True)
         _write_config(config_file, save_dir)
-        args.args.extend(["--appendconfig", config_file])
+        args.args = rph.retroarch.append_config(args.args, config_file)
         must_clean = True
 
     try:

@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch, mock_open
 
-import rph_files
+import rph.files
 
 
 class TestRphFiles(unittest.TestCase):
@@ -12,7 +12,7 @@ class TestRphFiles(unittest.TestCase):
         with patch("builtins.open", mock_open(read_data=cue_data)), patch(
             "os.path.isfile", return_value=True
         ):
-            rph_files.iterate_cue_tracks("game.cue", captured.append)
+            rph.files.iterate_cue_tracks("game.cue", captured.append)
 
         self.assertEqual(captured, ["Track_01.bin", "Track_02.img"])
 
@@ -28,7 +28,7 @@ class TestRphFiles(unittest.TestCase):
         with patch("builtins.open", mock_open(read_data=gdi_data)), patch(
             "os.path.isfile", return_value=True
         ):
-            rph_files.iterate_gdi_tracks("game.gdi", captured.append)
+            rph.files.iterate_gdi_tracks("game.gdi", captured.append)
 
         self.assertEqual(captured, ["track01.bin", "track 02.raw", "track03.bin"])
 
@@ -39,7 +39,7 @@ class TestRphFiles(unittest.TestCase):
         with patch("builtins.open", mock_open(read_data=m3u_data)), patch(
             "os.path.isfile", return_value=True
         ):
-            rph_files.iterate_m3u_files("playlist.m3u", captured.append)
+            rph.files.iterate_m3u_files("playlist.m3u", captured.append)
 
         self.assertEqual(captured, ["Disc1.iso", "Disc2.iso"])
 

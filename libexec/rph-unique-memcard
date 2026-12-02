@@ -5,7 +5,8 @@ import os.path
 import shutil
 import subprocess
 
-import rph_files
+import rph.cli
+import rph.files
 
 
 def _verify_no_cards(memcards):
@@ -18,11 +19,6 @@ def main():
     parser = argparse.ArgumentParser(
         prog="unique-memcard",
         description="Provide a unique memory card file for each PCSX2 title",
-    )
-    parser.add_argument(
-        "-r",
-        "--rom",
-        help="rom being executed",
     )
     parser.add_argument(
         "-m",
@@ -46,15 +42,11 @@ def main():
         help="Extension for the per-game memory card",
         default="ps2",
     )
-    parser.add_argument(
-        "args",
-        nargs="*",
-    )
+    rph.cli.add_rom_argument(parser)
+    rph.cli.add_trailing_arguments(parser)
     args = parser.parse_args()
-    args.rom, args.args = rph_files.get_filename_and_args(args.rom, args.args)
-    rom_dir = os.path.dirname(args.rom)
     if args.save_dir is None:
-        args.save_dir = rom_dir
+        args.save_dir = os.path.dirname(args.rom)
     if args.card_name is None:
         base, _ = os.path.splitext(os.path.basename(args.rom))
         args.card_name = base
@@ -65,23 +57,16 @@ def main():
     _verify_no_cards(memcards)
     save_file = os.path.join(args.save_dir, f"{args.card_name}.{args.srm_extension}")
 
-    if os.path.isfile(save_file):
-        shutil.copy2(save_file, args.memcard_path)
+    imitate_data = [
+        rph.files.ImitateData(save_file, args.memcard_path),
+    ]
+
+    def _execute():
+        subprocess.run(args.args, check=True)
 
     try:
-        # everything is set up, execute
-        subprocess.run(args.args, check=True)
+        rph.files.imitate_files(imitate_data, _execute)
     finally:
-        # copy files back
-        if os.path.isfile(args.memcard_path):
-            if os.path.isfile(save_file):
-                # only copy if the new file is newer
-                if os.path.getmtime(save_file) < os.path.getmtime(args.memcard_path):
-                    shutil.copy2(args.memcard_path, save_file)
-            else:
-                # old file doesn't exist, so copy the new one back unconditioally
-                shutil.copy2(args.memcard_path, save_file)
-
         for m in memcards:
             if os.path.isfile(m):
                 os.remove(m)
