@@ -1,6 +1,6 @@
 import unittest
 
-import rph_retroarch
+import rph.retroarch
 
 
 class TestRetroarchLib(unittest.TestCase):
@@ -9,7 +9,7 @@ class TestRetroarchLib(unittest.TestCase):
         new_config = "my-config.cfg"
         expected_append = ["--appendconfig", new_config]
         expected_args = original_args + expected_append
-        actual_args = rph_retroarch.append_config(original_args, new_config)
+        actual_args = rph.retroarch.append_config(original_args, new_config)
         self.assertEqual(actual_args, expected_args)
 
     def test_append_config_end(self):
@@ -18,7 +18,7 @@ class TestRetroarchLib(unittest.TestCase):
         common_args = ["--config", "retroarch.cfg", "--appendconfig"]
         original_args = common_args + [first_config]
         expected_args = common_args + [f"{first_config}|{second_config}"]
-        actual_args = rph_retroarch.append_config(original_args, second_config)
+        actual_args = rph.retroarch.append_config(original_args, second_config)
         self.assertEqual(actual_args, expected_args)
 
     def test_append_config_end_equals(self):
@@ -30,7 +30,7 @@ class TestRetroarchLib(unittest.TestCase):
             "--appendconfig",
             f"{first_config}|{second_config}",
         ]
-        actual_args = rph_retroarch.append_config(original_args, second_config)
+        actual_args = rph.retroarch.append_config(original_args, second_config)
         self.assertEqual(actual_args, expected_args)
 
     def test_append_config_beg(self):
@@ -42,7 +42,7 @@ class TestRetroarchLib(unittest.TestCase):
             "--appendconfig",
             f"{first_config}|{second_config}",
         ] + trailing_args
-        actual_args = rph_retroarch.append_config(original_args, second_config)
+        actual_args = rph.retroarch.append_config(original_args, second_config)
         self.assertEqual(actual_args, expected_args)
 
     def test_append_config_beg_equals(self):
@@ -54,7 +54,7 @@ class TestRetroarchLib(unittest.TestCase):
             "--appendconfig",
             f"{first_config}|{second_config}",
         ] + trailing_args
-        actual_args = rph_retroarch.append_config(original_args, second_config)
+        actual_args = rph.retroarch.append_config(original_args, second_config)
         self.assertEqual(actual_args, expected_args)
 
     def test_append_config_mid(self):
@@ -66,7 +66,7 @@ class TestRetroarchLib(unittest.TestCase):
         expected_args = (
             leading_args + [f"{first_config}|{second_config}"] + trailing_args
         )
-        actual_args = rph_retroarch.append_config(original_args, second_config)
+        actual_args = rph.retroarch.append_config(original_args, second_config)
         self.assertEqual(actual_args, expected_args)
 
     def test_append_config_mid_equals(self):
@@ -82,14 +82,14 @@ class TestRetroarchLib(unittest.TestCase):
             + ["--appendconfig", f"{first_config}|{second_config}"]
             + trailing_args
         )
-        actual_args = rph_retroarch.append_config(original_args, second_config)
+        actual_args = rph.retroarch.append_config(original_args, second_config)
         self.assertEqual(actual_args, expected_args)
 
     def test_find_missing_append_config(self):
         original_args = ["--config", "retroarch.cfg", "--appendconfig"]
         new_config = "my-config.cfg"
         expected_args = original_args + [new_config]
-        actual_args = rph_retroarch.append_config(original_args, new_config)
+        actual_args = rph.retroarch.append_config(original_args, new_config)
         self.assertEqual(actual_args, expected_args)
 
     def test_find_missing_append_config_equals(self):
@@ -97,7 +97,7 @@ class TestRetroarchLib(unittest.TestCase):
         original_args = leading_args + ["--appendconfig="]
         new_config = "my-config.cfg"
         expected_args = leading_args + ["--appendconfig", new_config]
-        actual_args = rph_retroarch.append_config(original_args, new_config)
+        actual_args = rph.retroarch.append_config(original_args, new_config)
         self.assertEqual(actual_args, expected_args)
 
     def test_append_config_mid_equals_missing(self):
@@ -106,5 +106,5 @@ class TestRetroarchLib(unittest.TestCase):
         trailing_args = ["--another-arg"]
         original_args = leading_args + ["--appendconfig="] + trailing_args
         expected_args = leading_args + ["--appendconfig", second_config] + trailing_args
-        actual_args = rph_retroarch.append_config(original_args, second_config)
+        actual_args = rph.retroarch.append_config(original_args, second_config)
         self.assertEqual(actual_args, expected_args)

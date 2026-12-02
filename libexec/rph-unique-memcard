@@ -5,8 +5,8 @@ import os.path
 import shutil
 import subprocess
 
-import rph_cli
-import rph_files
+import rph.cli
+import rph.files
 
 
 def _verify_no_cards(memcards):
@@ -42,8 +42,8 @@ def main():
         help="Extension for the per-game memory card",
         default="ps2",
     )
-    rph_cli.add_rom_argument(parser)
-    rph_cli.add_trailing_arguments(parser)
+    rph.cli.add_rom_argument(parser)
+    rph.cli.add_trailing_arguments(parser)
     args = parser.parse_args()
     if args.save_dir is None:
         args.save_dir = os.path.dirname(args.rom)
@@ -58,14 +58,14 @@ def main():
     save_file = os.path.join(args.save_dir, f"{args.card_name}.{args.srm_extension}")
 
     imitate_data = [
-        rph_files.ImitateData(save_file, args.memcard_path),
+        rph.files.ImitateData(save_file, args.memcard_path),
     ]
 
     def _execute():
         subprocess.run(args.args, check=True)
 
     try:
-        rph_files.imitate_files(imitate_data, _execute)
+        rph.files.imitate_files(imitate_data, _execute)
     finally:
         for m in memcards:
             if os.path.isfile(m):

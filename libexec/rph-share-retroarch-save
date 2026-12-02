@@ -6,8 +6,8 @@ import os.path
 import shutil
 import subprocess
 
-import rph_cli
-import rph_files
+import rph.cli
+import rph.files
 
 
 def _main():
@@ -15,9 +15,9 @@ def _main():
         prog="share-retoarch-save",
         description="Setup and inject a temporary save folder to share retroarch save files",
     )
-    rph_cli.add_rom_argument(parser)
-    rph_cli.add_workdir_argument(parser)
-    rph_cli.add_trailing_arguments(parser)
+    rph.cli.add_rom_argument(parser)
+    rph.cli.add_workdir_argument(parser)
+    rph.cli.add_trailing_arguments(parser)
     parser.add_argument(
         "--true-save-dir",
         help="The directory where the save file should actually live",
@@ -48,7 +48,7 @@ def _main():
     imitate_data = []
     for e in args.save_extension:
         imitate_data.append(
-            rph_files.ImitateData(
+            rph.files.ImitateData(
                 os.path.join(args.true_save_dir, f"{args.shared_base_name}.{e}"),
                 os.path.join(ra_save_dir, f"{args.rom}.{e}"),
             )
@@ -64,7 +64,7 @@ def _main():
 
     os.makedirs(ra_save_dir, exist_ok=True)
     try:
-        rph_files.imitate_files(imitate_data, _execute)
+        rph.files.imitate_files(imitate_data, _execute)
     finally:
         if os.path.exists(root_work_dir):
             shutil.rmtree(root_work_dir)
