@@ -12,7 +12,7 @@ rph_load_metadata() {
     local line key value
     while IFS= read -r line || [[ -n "${line}" ]]; do
         # strip comments from the line
-        line="${line%%#}"
+        line="${line%%#*}"
 
         # skip anything that doesn't look like key=value
         [[ "${line}" != *=* ]] && continue
