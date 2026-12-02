@@ -8,6 +8,7 @@ import re
 import subprocess
 
 import rph_cli
+import rph_retroarch
 
 
 def _get_ra_config_path(args):
@@ -62,7 +63,7 @@ def _main():
         # make sure the directory exists
         os.makedirs(save_dir, exist_ok=True)
         _write_config(config_file, save_dir)
-        args.args.extend(["--appendconfig", config_file])
+        args.args = rph_retroarch.append_config(args.args, config_file)
         must_clean = True
 
     try:

@@ -6,17 +6,18 @@ import os.path
 import shutil
 import subprocess
 
+import rph_cli
+import rph_retroarch
+
 
 def _main():
     parser = argparse.ArgumentParser(
         prog="share-retoarch-save",
         description="Setup and inject a temporary save folder to share retroarch save files",
     )
-    parser.add_argument(
-        "--work-dir",
-        help="Directory use for temporary files",
-        default="/dev/shm/",
-    )
+    rph_cli.add_rom_argument(parser)
+    rph_cli.add_workdir_argument(parser)
+    rph_cli.add_trailing_arguments(parser)
     parser.add_argument(
         "--true-save-dir",
         help="The directory where the save file should actually live",
@@ -28,21 +29,11 @@ def _main():
         required=True,
     )
     parser.add_argument(
-        "-r",
-        "--rom",
-        help="The rom being launched",
-        required=True,
-    )
-    parser.add_argument(
         "--save-extension",
         help="An extension for a save file",
         action="append",
         required=True,
         default=[],
-    )
-    parser.add_argument(
-        "args",
-        nargs="*",
     )
     args = parser.parse_args()
 
@@ -74,7 +65,7 @@ def _main():
         config_path = os.path.join(config_dir, "shared-save.cfg")
         with open(config_path, "w", encoding="utf-8") as out:
             out.write(f'savefile_directory = "{ra_save_dir}"\n')
-        args.args.extend(["--appendconfig", config_path])
+        args.args = rph_retroarch.append_config(args.args, config_path)
         subprocess.run(args.args, check=True)
 
     finally:
