@@ -1,3 +1,6 @@
+import os
+import subprocess
+
 _DEFAULT_SCRATCH = "/dev/shm"
 
 
@@ -38,3 +41,10 @@ def replace_or_append_arg(args, original, replacement):
 
     if not replaced:
         args.append(replacement)
+
+
+def run_command(args, *, needs_cleanup=True):
+    if needs_cleanup:
+        subprocess.run(args, check=True)
+    else:
+        os.execvp(args[0], args)
