@@ -31,14 +31,7 @@ def run(*, rom, work_dir, args, execute_fn=rph.cli.run_command):
                     os.symlink(f, tn)
                     file_list[i] = tn
 
-            # replace/append the updated path
-            replaced = False
-            for i in range(len(args)):
-                if args[i] == rom:
-                    args[i] = file_list[0]
-                    replaced = True
-            if not replaced:
-                args.append(file_list[0])
+            rph.cli.replace_or_append_arg(args, rom, file_list[0])
 
         execute_fn(args)
     finally:
