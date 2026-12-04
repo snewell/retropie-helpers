@@ -62,7 +62,7 @@ def imitate_files(data, work_fn):
         for i, d in enumerate(data):
             if os.path.isfile(d.original):
                 shutil.copy2(d.original, d.target)
-            last_index = i
+            last_index = i + 1
 
         work_fn()
     finally:

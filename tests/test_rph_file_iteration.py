@@ -4,7 +4,7 @@ from unittest.mock import patch, mock_open
 import rph.files
 
 
-class TestRphFiles(unittest.TestCase):
+class TestRphFileIteration(unittest.TestCase):
     def test_cue_handles_lowercase_and_whitespace(self):
         cue_data = '  file "Track_01.bin" BINARY\nFILE "Track_02.img" WAVE'
         captured = []
