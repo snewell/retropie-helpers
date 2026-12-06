@@ -9,3 +9,25 @@ def execute_in_place(test, exec_fn, *args, **kwargs):
 
     with test.assertRaises(_NoCleanupExecution):
         exec_fn(*args, **kwargs, execute_fn=_execute)
+
+
+def mock_iterate_files(entries):
+    def _exec(filename, file_cb):
+        for f in entries:
+            file_cb(f)
+
+    return _exec
+
+
+def build_cue_data(cue_entries):
+    ret = ""
+    for ce in cue_entries:
+        ret += f'FILE "{ce}" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n'
+    return ret
+
+
+def build_gdi_data(gdi_entries):
+    ret = f"{len(gdi_entries)}\n"
+    for index, ge in enumerate(gdi_entries):
+        ret += f'{index} 0 4 2352 "{ge}" 0\n'
+    return ret
