@@ -1,5 +1,6 @@
 import os
 import subprocess
+import sys
 
 _DEFAULT_SCRATCH = "/dev/shm"
 
@@ -47,4 +48,6 @@ def run_command(args, *, needs_cleanup=True):
     if needs_cleanup:
         subprocess.run(args, check=True)
     else:
+        sys.stdout.flush()
+        sys.stderr.flush()
         os.execvp(args[0], args)
