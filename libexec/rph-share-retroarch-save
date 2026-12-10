@@ -30,8 +30,8 @@ def _main():
         required=True,
     )
     parser.add_argument(
-        "--save-extension",
-        help="An extension for a save file",
+        "--save-suffix",
+        help="An suffix for a save file (e.g., .srm)",
         action="append",
         required=True,
         default=[],
@@ -47,11 +47,11 @@ def _main():
     ra_save_dir = os.path.join(root_work_dir, "saves")
     config_dir = os.path.join(root_work_dir, "conf")
     imitate_data = []
-    for e in args.save_extension:
+    for s in args.save_suffix:
         imitate_data.append(
             rph.files.ImitateData(
-                os.path.join(args.true_save_dir, f"{args.shared_base_name}.{e}"),
-                os.path.join(ra_save_dir, f"{args.rom}.{e}"),
+                os.path.join(args.true_save_dir, f"{args.shared_base_name}{s}"),
+                os.path.join(ra_save_dir, f"{args.rom}{s}"),
             )
         )
 

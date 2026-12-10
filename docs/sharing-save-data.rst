@@ -32,8 +32,8 @@ example might look like this:
             --true-save-dir "${ROOT_SAVE_PATH}/${SYSTEM}" # where the real save file lives
             # the next two lines will evaluate to "Suikoden.srm"
             --shared-base-name "Suikoden"
-            --save-extension "srm"
-            # --save-extension can be repeated if there are multiple save files to copy
+            --save-suffix ".srm"
+            # --save-suffix can be repeated if there are multiple save files to copy
         )
         # we have a shared memory card, so disable the savepath-injector
         orch_args+=(
