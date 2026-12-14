@@ -1,35 +1,8 @@
 #!/usr/bin/python3
 
 import argparse
-import os
-import os.path
-import shutil
-import subprocess
 
-import rph.cli
-import rph.patch
-
-
-def _make_xdelta_patcher(work_dir):
-    def _do_xdelta(original):
-        base = os.path.basename(original)
-        romdir = os.path.dirname(original)
-        out_file = os.path.join(work_dir, base)
-        no_ext, _ = os.path.splitext(base)
-        patch = os.path.join(f"{romdir}", f"{no_ext}.xdelta")
-        subprocess.run(
-            [
-                "xdelta3",
-                "-d",
-                "-s",
-                original,
-                patch,
-                out_file,
-            ],
-            check=True,
-        )
-
-    return _do_xdelta
+import rph.tools.xdelta_patcher
 
 
 def _main():
@@ -42,23 +15,11 @@ def _main():
     rph.cli.add_trailing_arguments(parser)
 
     args = parser.parse_args()
-    args.work_dir = os.path.join(args.work_dir, str(os.getpid()))
-    pi = rph.patch.build_patch_info(args.rom, "xdelta")
-    try:
-        if pi.files_to_patch:
-            os.makedirs(args.work_dir, exist_ok=True)
-            rph.patch.do_patch_work(
-                pi, args.work_dir, _make_xdelta_patcher(args.work_dir)
-            )
-            target = os.path.join(args.work_dir, os.path.basename(args.rom))
-            rph.cli.replace_or_append_arg(args.args, args.rom, target)
-
-        # everything is patched, execute
-        subprocess.run(args.args, check=True)
-
-    finally:
-        if os.path.exists(args.work_dir):
-            shutil.rmtree(args.work_dir)
+    rph.tools.xdelta_patcher.run(
+        rom=args.rom,
+        work_dir=args.work_dir,
+        args=args.args,
+    )
 
 
 if __name__ == "__main__":
