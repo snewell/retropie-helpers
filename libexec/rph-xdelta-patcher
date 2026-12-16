@@ -13,13 +13,24 @@ def _main():
     rph.cli.add_rom_argument(parser)
     rph.cli.add_workdir_argument(parser)
     rph.cli.add_trailing_arguments(parser)
+    parser.add_argument(
+        "--in-place",
+        help="Patch in place instead of into a scratch directory",
+        action="store_true",
+    )
 
     args = parser.parse_args()
-    rph.tools.xdelta_patcher.run(
-        rom=args.rom,
-        work_dir=args.work_dir,
-        args=args.args,
-    )
+    if not args.in_place:
+        rph.tools.xdelta_patcher.run(
+            rom=args.rom,
+            work_dir=args.work_dir,
+            args=args.args,
+        )
+    else:
+        rph.tools.xdelta_patcher.run_in_place(
+            rom=args.rom,
+            args=args.args,
+        )
 
 
 if __name__ == "__main__":
