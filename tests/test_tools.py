@@ -31,3 +31,20 @@ def build_gdi_data(gdi_entries):
     for index, ge in enumerate(gdi_entries):
         ret += f'{index} 0 4 2352 "{ge}" 0\n'
     return ret
+
+
+def make_path_exists(t, existing_files):
+    def _fn(filename):
+        return filename in existing_files
+
+    return _fn
+
+
+def make_get_mtime(t, time_map):
+    def _fn(filename):
+        mtime = time_map.get(filename)
+        if mtime is not None:
+            return mtime
+        t.fail(f"Unexpected file: {filename}")
+
+    return _fn

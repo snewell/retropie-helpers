@@ -74,6 +74,18 @@ def run(*, rom, work_dir, args, execute_fn=rph.cli.run_command):
     _patch_scaffolding(rom, args, _patch_in_work_dir, execute_fn)
 
 
+def _need_to_patch(original_rom, patch, current_rom):
+    current_mtime = os.path.getmtime(current_rom)
+    if current_mtime < os.path.getmtime(patch):
+        # patch is newer
+        return True
+    if current_mtime < os.path.getmtime(original_rom):
+        # original file has been updated
+        return True
+    # current version of the rom is newer than the patch or base
+    return False
+
+
 def run_in_place(*, rom, args, execute_fn=rph.cli.run_command):
     def _patch_in_place(pi):
         for f in pi.files_to_patch:
@@ -83,25 +95,22 @@ def run_in_place(*, rom, args, execute_fn=rph.cli.run_command):
                 shutil.copy2(f, backup_rom)
                 must_patch = True
             temp_path = f"{f}.rph-work"
-            try:
-                pd = _make_patch_data(f, temp_path)
-                pd.original = (
-                    backup_rom  # hacky, but this gets us the proper value for pd.patch
-                )
-                if not must_patch:
-                    # check mtimes
-                    if os.path.getmtime(f) < os.path.getmtime(pd.patch):
-                        # patch is newer
-                        must_patch = True
-                    elif os.path.getmtime(f) < os.path.getmtime(backup_rom):
-                        # original file is newer
-                        must_patch = True
-                if must_patch:
+            pd = _make_patch_data(f, temp_path)
+            # Hacky, but setting backup_rom manually gets us the proper value
+            # for pd.patch.  If backup_rom is passed directly to
+            # _make_patch_data, then the expected patch would look like
+            # Game.iso.xdelta (backup_rom = Game.iso.rph-backup)
+            pd.original = backup_rom
+            if not must_patch:
+                # check mtimes to see if we need to update our version
+                must_patch = _need_to_patch(backup_rom, pd.patch, f)
+            if must_patch:
+                try:
                     _do_xdelta(pd)
                     os.replace(pd.out_file, f)
-            finally:
-                if os.path.exists(temp_path):
-                    os.remove(temp_path)
+                finally:
+                    if os.path.exists(temp_path):
+                        os.remove(temp_path)
 
         # everything is patched in place
         execute_fn(args, needs_cleanup=False)
