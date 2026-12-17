@@ -1,3 +1,6 @@
+import unittest.mock
+
+
 class _NoCleanupExecution(RuntimeError):
     pass
 
@@ -40,6 +43,10 @@ def make_path_exists(t, existing_files):
     return _fn
 
 
+def make_path_exists_patch(t, existing_files):
+    return unittest.mock.patch("os.path.exists", make_path_exists(t, existing_files))
+
+
 def make_get_mtime(t, time_map):
     def _fn(filename):
         mtime = time_map.get(filename)
@@ -48,3 +55,7 @@ def make_get_mtime(t, time_map):
         t.fail(f"Unexpected file: {filename}")
 
     return _fn
+
+
+def make_get_mtime_patch(t, existing_files):
+    return unittest.mock.patch("os.path.getmtime", make_get_mtime(t, existing_files))

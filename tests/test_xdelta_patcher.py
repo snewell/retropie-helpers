@@ -7,23 +7,30 @@ from rph.tools import xdelta_patcher
 import test_tools
 
 
-class TestXdeltaPatche(unittest.TestCase):
+class TestXdeltaPatcher(unittest.TestCase):
     def test_no_patch(self):
-        with patch("os.path.exists", return_value=False):
+        with test_tools.make_path_exists_patch(self, []):
             test_tools.execute_in_place(
                 self, xdelta_patcher.run, rom="game.iso", work_dir="/tmp", args=[]
             )
 
     def test_patched(self):
         game_name = "game.iso"
+        game_patch = "game.xdelta"
         game_path = None
         game_patched = False
         called_next_command = False
         called_cleanup = False
 
+        files_that_exist = [
+            game_name,
+            game_patch,
+        ]
+
         def _makedirs(path, **kwargs):
             nonlocal game_path
             game_path = path
+            files_that_exist.append(game_path)
 
         def _patch(arsg):
             nonlocal game_patched
@@ -39,7 +46,7 @@ class TestXdeltaPatche(unittest.TestCase):
             called_cleanup = True
             self.assertEqual(arg, game_path)
 
-        with patch("os.path.exists", return_value=True), patch(
+        with test_tools.make_path_exists_patch(self, files_that_exist), patch(
             "os.makedirs", side_effect=_makedirs
         ), patch("rph.tools.xdelta_patcher._do_xdelta", side_effect=_patch), patch(
             "shutil.rmtree", side_effect=_rmtree
@@ -68,11 +75,9 @@ class TestXdeltaPatche(unittest.TestCase):
             called_next_command = True
             self.assertEqual(args, [])
 
-        with patch(
-            "os.path.exists", test_tools.make_path_exists(self, [game_name, game_patch])
-        ), patch("rph.tools.xdelta_patcher._do_xdelta", side_effect=_patch), patch(
-            "rph.tools.xdelta_patcher._need_to_patch", return_value=False
-        ), patch(
+        with test_tools.make_path_exists_patch(self, [game_name, game_patch]), patch(
+            "rph.tools.xdelta_patcher._do_xdelta", side_effect=_patch
+        ), patch("rph.tools.xdelta_patcher._need_to_patch", return_value=False), patch(
             "shutil.copy2", return_value=None
         ), patch(
             "os.replace", return_value=None
@@ -97,9 +102,7 @@ class TestXdeltaPatche(unittest.TestCase):
             original: 0,
         }
 
-        with patch(
-            "os.path.getmtime", side_effect=test_tools.make_get_mtime(self, times)
-        ):
+        with test_tools.make_get_mtime_patch(self, times):
             self.assertFalse(
                 xdelta_patcher._need_to_patch(original, patch_file, current_rom)
             )
@@ -115,9 +118,7 @@ class TestXdeltaPatche(unittest.TestCase):
             original: 2,  # original is newer
         }
 
-        with patch(
-            "os.path.getmtime", side_effect=test_tools.make_get_mtime(self, times)
-        ):
+        with test_tools.make_get_mtime_patch(self, times):
             self.assertTrue(
                 xdelta_patcher._need_to_patch(original, patch_file, current_rom)
             )
@@ -133,9 +134,7 @@ class TestXdeltaPatche(unittest.TestCase):
             original: 0,  # original is older
         }
 
-        with patch(
-            "os.path.getmtime", side_effect=test_tools.make_get_mtime(self, times)
-        ):
+        with test_tools.make_get_mtime_patch(self, times):
             self.assertTrue(
                 xdelta_patcher._need_to_patch(original, patch_file, current_rom)
             )
