@@ -11,6 +11,7 @@ _XDELTA_DEFAULT_SYSTEMS = [
     "ps2",
     "psp",
     "psx",
+    "saturn",
     "wii",
 ]
 
