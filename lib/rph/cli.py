@@ -44,6 +44,13 @@ def replace_or_append_arg(args, original, replacement):
         args.append(replacement)
 
 
+def replace_next_rom(args, replacement):
+    for index, arg in enumerate(args):
+        if arg == "--rom" or arg == "-r":
+            args[index + 1] = replacement
+            break
+
+
 def run_command(args, *, needs_cleanup=True):
     if needs_cleanup:
         subprocess.run(args, check=True)

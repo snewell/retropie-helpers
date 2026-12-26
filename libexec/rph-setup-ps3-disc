@@ -41,6 +41,11 @@ def _main():
 
     def _execute(game_dir):
         run_path = _make_game_path(game_dir)
+        # Hacky, but gives the next subcommand the mount point; this lets it
+        # work on the mounted game.  In practice, this will be the
+        # game-specific config tool.
+        rph.cli.replace_next_rom(args.args, game_dir)
+        # replace any other rom path with the full game path
         rph.cli.replace_or_append_arg(args.args, args.rom, run_path)
         subprocess.run(args.args, check=True)
 

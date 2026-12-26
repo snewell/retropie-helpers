@@ -2,12 +2,12 @@
 
 from orchestrator import EmulatorOrchestrator
 
-
 def main():
     # Insulated strictly to optical disk manipulation requirements
     (
         EmulatorOrchestrator("rph-launch-rpcs3", "pcsx2 orchestration pipeline")
         .add_feature("setup_ps3_disc")
+        .add_feature("apply_custom_rpcs3_config")
         .parse_and_execute()
     )
 
